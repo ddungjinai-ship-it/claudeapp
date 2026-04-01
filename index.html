@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>영감 갤러리</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #1a1917;
+    --surface: #242320;
+    --surface-hover: #2d2b28;
+    --border: rgba(255,255,255,0.07);
+    --text: #e8e4dc;
+    --text-muted: #8a8680;
+    --accent: #e8d5a3;
+    --accent-dim: rgba(232,213,163,0.12);
+    --pill-active-bg: #e8e4dc;
+    --pill-active-text: #1a1917;
+    --card-radius: 14px;
+    --transition: 0.2s cubic-bezier(0.4,0,0.2,1);
+    --header-border: rgba(255,255,255,0.07);
+    --shadow-card: rgba(0,0,0,0.4);
+  }
+
+  :root.light {
+    --bg: #f7f5f1;
+    --surface: #ffffff;
+    --surface-hover: #f0ece6;
+    --border: rgba(0,0,0,0.08);
+    --text: #1a1917;
+    --text-muted: #7a7672;
+    --accent: #6b5c3e;
+    --accent-dim: rgba(107,92,62,0.1);
+    --pill-active-bg: #1a1917;
+    --pill-active-text: #f7f5f1;
+    --header-border: rgba(0,0,0,0.08);
+    --shadow-card: rgba(0,0,0,0.12);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-weight: 400;
+    min-height: 100vh;
+    padding: 0 0 80px;
+  }
+
+  /* Header */
+  .header {
+    padding: 32px 40px 0;
+    border-bottom: 1px solid var(--header-border);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+
+  /* Theme Toggle */
+  .theme-btn {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background var(--transition), border-color var(--transition), transform var(--transition);
+    flex-shrink: 0;
+    margin-top: -4px;
+  }
+  .theme-btn:hover {
+    background: var(--surface-hover);
+    transform: rotate(18deg) scale(1.06);
+  }
+  .icon-moon { display: block; }
+  .icon-sun  { display: none; }
+  :root.light .icon-moon { display: none; }
+  :root.light .icon-sun  { display: block; }
+
+  /* First App FAB */
+  .fab-first {
+    position: fixed;
+    bottom: 32px;
+    left: 32px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 13px 22px;
+    background: var(--pill-active-bg);
+    color: var(--pill-active-text);
+    border: none;
+    border-radius: 999px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 6px 28px rgba(0,0,0,0.28);
+    transition: transform var(--transition), box-shadow var(--transition);
+    z-index: 50;
+    letter-spacing: -0.01em;
+  }
+  .fab-first:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 12px 36px rgba(0,0,0,0.36);
+  }
+  .fab-first:active { transform: scale(0.97); }
+  .fab-rocket { font-size: 16px; line-height: 1; }
+
+  .logo {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 300;
+    color: var(--text);
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo svg { opacity: 0.7; }
+
+  .tabs {
+    display: flex;
+    gap: 0;
+  }
+  .tab {
+    padding: 10px 4px 12px;
+    margin-right: 28px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color var(--transition), border-color var(--transition);
+    user-select: none;
+  }
+  .tab.active {
+    color: var(--text);
+    border-bottom-color: var(--text);
+  }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  /* Main content */
+  .main { padding: 28px 40px 0; }
+
+  /* Category filter */
+  .categories {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+  .pill {
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    background: transparent;
+    user-select: none;
+    letter-spacing: 0.01em;
+  }
+  .pill:hover:not(.active) {
+    background: var(--surface);
+    color: var(--text);
+    border-color: rgba(255,255,255,0.14);
+  }
+  .pill.active {
+    background: var(--pill-active-bg);
+    color: var(--pill-active-text);
+    border-color: transparent;
+  }
+
+  /* Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--surface);
+    border-radius: var(--card-radius);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform var(--transition), background var(--transition), box-shadow var(--transition);
+    border: 1px solid var(--border);
+    animation: fadeUp 0.4s ease both;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    background: var(--surface-hover);
+    box-shadow: 0 12px 40px var(--shadow-card);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .card:nth-child(1) { animation-delay: 0.04s; }
+  .card:nth-child(2) { animation-delay: 0.08s; }
+  .card:nth-child(3) { animation-delay: 0.12s; }
+  .card:nth-child(4) { animation-delay: 0.16s; }
+  .card:nth-child(5) { animation-delay: 0.20s; }
+  .card:nth-child(6) { animation-delay: 0.24s; }
+  .card:nth-child(7) { animation-delay: 0.28s; }
+  .card:nth-child(8) { animation-delay: 0.32s; }
+  .card:nth-child(9) { animation-delay: 0.36s; }
+
+  .card-thumb {
+    width: 100%;
+    height: 176px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .card-label {
+    padding: 14px 16px 16px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  /* --- Thumbnail Designs --- */
+
+  /* 1. Writing Editor */
+  .thumb-writing {
+    background: #f5f0e8;
+    flex-direction: column;
+    padding: 20px;
+    align-items: flex-start;
+  }
+  .tw-badge {
+    background: #5a9e6f;
+    color: #fff;
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+    letter-spacing: 0.02em;
+  }
+  .tw-hint { font-size: 9.5px; color: #999; margin-top: 2px; line-height: 1.5; font-family: 'DM Mono', monospace; }
+  .tw-main {
+    background: #e0f2e9;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #2d6a4f;
+    margin-bottom: 10px;
+    font-family: 'DM Mono', monospace;
+  }
+  .tw-lines { width: 100%; }
+  .tw-line { height: 7px; background: #ddd; border-radius: 3px; margin-bottom: 5px; }
+  .tw-line:nth-child(2) { width: 85%; }
+  .tw-line:nth-child(3) { width: 60%; }
+
+  /* 2. PRD */
+  .thumb-prd {
+    background: #f0f4ff;
+    padding: 20px;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .prd-doc {
+    background: #fff;
+    border-radius: 8px;
+    padding: 14px;
+    width: 100%;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+    position: relative;
+  }
+  .prd-badge {
+    position: absolute; top: -10px; left: 12px;
+    background: #6b8cff;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+  .prd-arrow {
+    position: absolute;
+    top: 50%;
+    right: -18px;
+    transform: translateY(-50%);
+    color: #6b8cff;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .prd-line { height: 6px; background: #eee; border-radius: 3px; margin-bottom: 6px; }
+  .prd-line:nth-child(2) { width: 75%; }
+  .prd-line:nth-child(3) { width: 55%; }
+  .prd-screen {
+    background: #6b8cff;
+    border-radius: 8px;
+    width: 70px;
+    height: 56px;
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 16px rgba(107,140,255,0.4);
+  }
+  .prd-row { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 4px; }
+
+  /* 3. Slack Insight */
+  .thumb-slack {
+    background: #4a154b;
+    flex-direction: column;
+    padding: 16px;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .slack-search {
+    background: rgba(255,255,255,0.12);
+    border-radius: 8px;
+    padding: 7px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .slack-logo {
+    width: 16px; height: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+  .slack-dot {
+    border-radius: 50%;
+    width: 100%; height: 100%;
+  }
+  .slack-text { font-size: 11px; color: rgba(255,255,255,0.7); font-family: 'DM Mono', monospace; flex: 1; }
+  .slack-tag {
+    background: rgba(255,255,255,0.15);
+    border-radius: 4px;
+    padding: 5px 10px;
+    font-size: 10.5px;
+    color: rgba(255,255,255,0.75);
+    font-family: 'DM Mono', monospace;
+  }
+  .slack-tag::before { content: '# '; opacity: 0.5; }
+
+  /* 4. Note Converter */
+  .thumb-note {
+    background: #e8f0e4;
+    gap: 12px;
+    padding: 20px;
+  }
+  .note-raw {
+    background: #fff;
+    border-radius: 8px;
+    padding: 12px;
+    width: 44%;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+  }
+  .note-wavy { height: 5px; background: repeating-linear-gradient(90deg,#bbb 0,#bbb 6px,transparent 6px,transparent 10px); border-radius: 2px; margin-bottom: 6px; }
+  .note-arrow { font-size: 20px; color: #666; }
+  .note-clean {
+    background: #fff;
+    border-radius: 8px;
+    padding: 10px;
+    width: 44%;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+  }
+  .note-line { height: 5px; background: #ddd; border-radius: 2px; margin-bottom: 6px; }
+  .note-line:nth-child(2) { width: 80%; }
+  .note-line:nth-child(3) { width: 60%; }
+
+  /* 5. Brainstorm */
+  .thumb-brain {
+    background: linear-gradient(135deg, #5db8e8 0%, #3a9fd4 100%);
+    flex-direction: column;
+    gap: 6px;
+  }
+  .brain-cloud {
+    font-size: 44px;
+    line-height: 1;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15));
+  }
+  .brain-q {
+    font-size: 28px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.9);
+    font-family: 'Fraunces', serif;
+  }
+
+  /* 6. Flashcard */
+  .thumb-flash {
+    background: #f0eee8;
+    gap: 16px;
+    perspective: 600px;
+  }
+  .flash-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 14px 20px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    font-size: 18px;
+    font-weight: 500;
+    color: #333;
+    min-width: 80px;
+    text-align: center;
+  }
+  .flash-card:first-child { transform: rotate(-4deg); font-size: 22px; }
+  .flash-card:last-child { transform: rotate(3deg); font-size: 16px; color: #777; }
+
+  /* 7. AI Interview */
+  .thumb-interview {
+    background: #1e1e1e;
+    align-items: flex-end;
+    padding: 16px 20px 0;
+    gap: 12px;
+  }
+  .person {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .person-avatar {
+    width: 46px; height: 60px;
+    border-radius: 8px 8px 0 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .person-name {
+    font-size: 8.5px;
+    color: rgba(255,255,255,0.5);
+    text-align: center;
+    line-height: 1.3;
+    font-family: 'DM Mono', monospace;
+  }
+  .person-role {
+    font-size: 7px;
+    color: rgba(255,255,255,0.3);
+    font-family: 'DM Mono', monospace;
+  }
+  .avatar-body {
+    width: 100%; height: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  /* 8. Code Converter */
+  .thumb-code {
+    background: #1c1c1c;
+    flex-direction: column;
+    padding: 14px 16px;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: #e8e4dc;
+    letter-spacing: 0.02em;
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 2px;
+  }
+  .code-langs {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: rgba(255,255,255,0.6);
+  }
+  .code-arrow { color: #6b8cff; font-size: 14px; }
+  .code-input {
+    background: rgba(255,255,255,0.05);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: rgba(255,255,255,0.3);
+    flex: 1;
+  }
+
+  /* 9. Hello World */
+  .thumb-hello {
+    background: #0f0f1a;
+    flex-direction: column;
+    padding: 14px 16px;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .hello-input {
+    background: #1e1e2e;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: #e8e4dc;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .hello-output {
+    background: #1a1a2e;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    line-height: 1.6;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .hello-tag { color: #6b8cff; }
+  .hello-fn { color: #82d9a5; }
+  .hello-str { color: #f9c86d; }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .modal {
+    background: #242320;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    padding: 32px;
+    max-width: 480px;
+    width: 90%;
+    transform: scale(0.94) translateY(10px);
+    transition: transform 0.25s ease;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+  }
+  .modal-overlay.open .modal {
+    transform: scale(1) translateY(0);
+  }
+  .modal-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .modal-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 24px;
+  }
+  .modal-btn {
+    width: 100%;
+    padding: 12px;
+    background: var(--text);
+    color: var(--bg);
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: opacity var(--transition);
+    margin-bottom: 10px;
+  }
+  .modal-btn:hover { opacity: 0.88; }
+  .modal-close {
+    width: 100%;
+    padding: 10px;
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: color var(--transition), border-color var(--transition);
+  }
+  .modal-close:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 80px 40px;
+    color: var(--text-muted);
+    font-size: 14px;
+    grid-column: 1/-1;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo">
+      <svg width="22" height="22" viewBox="0 0 36 36" fill="none">
+        <path d="M18 3C9.716 3 3 9.716 3 18s6.716 15 15 15 15-6.716 15-15S26.284 3 18 3Z" fill="currentColor" opacity="0.15"/>
+        <path d="M18 8c-1.8 4.5-5.5 7-10 8 4.5 1 8.2 3.5 10 8 1.8-4.5 5.5-7 10-8-4.5-1-8.2-3.5-10-8Z" fill="currentColor"/>
+      </svg>
+      Claude
+    </div>
+    <button class="theme-btn" onclick="toggleTheme()" title="테마 전환" aria-label="테마 전환">
+      <!-- Moon icon (dark mode indicator) -->
+      <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+      <!-- Sun icon (light mode indicator) -->
+      <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"/>
+        <line x1="12" y1="1" x2="12" y2="3"/>
+        <line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/>
+        <line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+    </button>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab(this)">영감</div>
+    <div class="tab" onclick="switchTab(this)">내 아티팩트</div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="categories">
+    <div class="pill active" onclick="filterCategory(this, 'all')">전체</div>
+    <div class="pill" onclick="filterCategory(this, 'learn')">새로운 것 배우기</div>
+    <div class="pill" onclick="filterCategory(this, 'hack')">라이프 핵</div>
+    <div class="pill" onclick="filterCategory(this, 'game')">게임하기</div>
+    <div class="pill" onclick="filterCategory(this, 'creative')">창의적으로 생각하기</div>
+    <div class="pill" onclick="filterCategory(this, 'relax')">휴식하기</div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- First App FAB -->
+<button class="fab-first" onclick="handleFirstApp()">
+  <span class="fab-rocket">🚀</span> First App
+</button>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-desc" id="modal-desc"></div>
+    <button class="modal-btn">아티팩트 열기</button>
+    <button class="modal-close" onclick="document.getElementById('modal').classList.remove('open')">닫기</button>
+  </div>
+</div>
+
+<script>
+const cards = [
+  {
+    id: 1,
+    title: '글쓰기 에디터',
+    category: ['hack', 'creative'],
+    desc: 'AI가 영어 글쓰기를 실시간으로 교정해줍니다. 주어와 목적어 순서, 철자 오류를 즉시 수정합니다.',
+    thumb: 'writing'
+  },
+  {
+    id: 2,
+    title: 'PRD를 프로토타입으로',
+    category: ['hack', 'creative'],
+    desc: '제품 요구 사항 문서(PRD)를 입력하면 인터랙티브 프로토타입 UI를 자동으로 생성합니다.',
+    thumb: 'prd'
+  },
+  {
+    id: 3,
+    title: 'Slack 프로젝트 인사이트',
+    category: ['hack'],
+    desc: 'Slack 채널 내용을 분석하여 프로젝트 진행 상황, 주요 의사결정, 액션 아이템을 요약합니다.',
+    thumb: 'slack'
+  },
+  {
+    id: 4,
+    title: '원시 노트 변환기',
+    category: ['hack', 'learn'],
+    desc: '지저분한 메모를 깔끔하게 구조화된 문서로 변환합니다. 손글씨 스타일도 처리 가능합니다.',
+    thumb: 'note'
+  },
+  {
+    id: 5,
+    title: '브레인스토밍 아이디어 생성기',
+    category: ['creative'],
+    desc: '주제를 입력하면 창의적인 아이디어를 무한히 생성합니다. 발산적 사고를 자극합니다.',
+    thumb: 'brain'
+  },
+  {
+    id: 6,
+    title: '플래시카드',
+    category: ['learn'],
+    desc: '외국어 단어, 개념, 공식을 플래시카드로 만들어 효과적으로 암기하세요.',
+    thumb: 'flash'
+  },
+  {
+    id: 7,
+    title: 'AI 리더 인터뷰',
+    category: ['learn', 'relax'],
+    desc: 'AI 업계 리더들의 철학과 비전을 가상 인터뷰 형식으로 체험합니다.',
+    thumb: 'interview'
+  },
+  {
+    id: 8,
+    title: 'CodeVerter',
+    category: ['hack'],
+    desc: 'Python 코드를 JavaScript로, Java를 TypeScript로 자동 변환합니다. 다양한 언어 쌍을 지원합니다.',
+    thumb: 'code'
+  },
+  {
+    id: 9,
+    title: '코드 실행 환경',
+    category: ['learn', 'hack'],
+    desc: '간단한 코드를 브라우저에서 즉시 실행하고 결과를 확인합니다. Hello World부터 시작하세요.',
+    thumb: 'hello'
+  },
+];
+
+const thumbs = {
+  writing: `
+    <div class="card-thumb thumb-writing">
+      <div style="width:100%">
+        <div style="font-family:'DM Mono',monospace;font-size:9px;color:#999;margin-bottom:6px">me and my collegue</div>
+        <div class="tw-main">my colleague and I</div>
+        <div class="tw-hint">Use 'I' instead of 'me' as the subject, put the<br>other person first, and correct the spelling of<br>'colleague'</div>
+        <div class="tw-lines" style="margin-top:12px">
+          <div class="tw-line"></div>
+          <div class="tw-line"></div>
+          <div class="tw-line"></div>
+        </div>
+      </div>
+    </div>`,
+  prd: `
+    <div class="card-thumb thumb-prd">
+      <div class="prd-row">
+        <div class="prd-doc" style="flex:1;position:relative">
+          <div class="prd-badge">PRD</div>
+          <div style="margin-top:8px">
+            <div class="prd-line" style="height:7px;background:#eee;border-radius:3px;margin-bottom:7px"></div>
+            <div class="prd-line" style="height:6px;background:#eee;border-radius:3px;margin-bottom:7px;width:75%"></div>
+            <div class="prd-line" style="height:6px;background:#eee;border-radius:3px;width:55%"></div>
+          </div>
+          <div class="prd-arrow">⟶</div>
+        </div>
+        <div class="prd-screen">
+          <svg width="32" height="28" viewBox="0 0 32 28" fill="none">
+            <rect x="2" y="2" width="28" height="18" rx="3" fill="rgba(255,255,255,0.2)"/>
+            <rect x="6" y="6" width="8" height="6" rx="1.5" fill="rgba(255,255,255,0.5)"/>
+            <rect x="18" y="6" width="8" height="2" rx="1" fill="rgba(255,255,255,0.4)"/>
+            <rect x="18" y="10" width="5" height="2" rx="1" fill="rgba(255,255,255,0.3)"/>
+          </svg>
+        </div>
+      </div>
+    </div>`,
+  slack: `
+    <div class="card-thumb thumb-slack">
+      <div class="slack-search">
+        <div class="slack-logo">
+          <div class="slack-dot" style="background:#e01e5a"></div>
+          <div class="slack-dot" style="background:#36c5f0"></div>
+          <div class="slack-dot" style="background:#2eb67d"></div>
+          <div class="slack-dot" style="background:#ecb22e"></div>
+        </div>
+        <div class="slack-text">onboarding</div>
+      </div>
+      <div class="slack-tag">ux-feedback</div>
+      <div class="slack-tag">proj-onboarding</div>
+    </div>`,
+  note: `
+    <div class="card-thumb thumb-note">
+      <div class="note-raw">
+        <div class="note-wavy"></div>
+        <div class="note-wavy" style="width:70%"></div>
+        <div class="note-wavy" style="width:50%"></div>
+      </div>
+      <div class="note-arrow">→</div>
+      <div class="note-clean">
+        <div class="note-line"></div>
+        <div class="note-line" style="width:80%"></div>
+        <div class="note-line" style="width:60%"></div>
+      </div>
+    </div>`,
+  brain: `
+    <div class="card-thumb thumb-brain">
+      <div class="brain-cloud">☁️</div>
+      <div class="brain-q">?</div>
+    </div>`,
+  flash: `
+    <div class="card-thumb thumb-flash">
+      <div class="flash-card">你好</div>
+      <div class="flash-card">hola</div>
+    </div>`,
+  interview: `
+    <div class="card-thumb thumb-interview">
+      <div class="person">
+        <div class="person-avatar">
+          <div class="avatar-body" style="background:linear-gradient(180deg,#2a6e4a 60%,#1c4a32 100%)">
+            <div style="width:30px;height:42px;background:#d4a877;border-radius:50% 50% 0 0;position:relative">
+              <div style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:34px;height:24px;background:#2a6e4a;border-radius:4px 4px 0 0"></div>
+            </div>
+          </div>
+        </div>
+        <div class="person-name">Chris Olah</div>
+        <div class="person-role">Co-founder</div>
+      </div>
+      <div class="person">
+        <div class="person-avatar">
+          <div class="avatar-body" style="background:linear-gradient(180deg,#3a3a5c 60%,#2a2a3e 100%)">
+            <div style="width:30px;height:42px;background:#c4956a;border-radius:50% 50% 0 0;position:relative">
+              <div style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:34px;height:24px;background:#3a3a5c;border-radius:4px 4px 0 0"></div>
+            </div>
+          </div>
+        </div>
+        <div class="person-name">Dario Amodei</div>
+        <div class="person-role">CEO & Co-founder</div>
+      </div>
+    </div>`,
+  code: `
+    <div class="card-thumb thumb-code">
+      <div class="code-header">CodeVerter</div>
+      <div class="code-langs">
+        <span>Python</span>
+        <span class="code-arrow">⇄</span>
+        <span>JavaScript</span>
+      </div>
+      <div class="code-input">Enter Python code here...</div>
+    </div>`,
+  hello: `
+    <div class="card-thumb thumb-hello">
+      <div class="hello-input">Hello, World!</div>
+      <div class="hello-output">
+        <span class="hello-tag">&lt;/&gt;</span><br>
+        <span class="hello-fn">print</span>(<span class="hello-str">'Hello, World!'</span>)
+      </div>
+    </div>`,
+};
+
+function renderGrid(filter) {
+  const grid = document.getElementById('grid');
+  const filtered = filter === 'all' ? cards : cards.filter(c => c.category.includes(filter));
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="empty">이 카테고리에 아티팩트가 없습니다.</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((c, i) => `
+    <div class="card" onclick="openModal(${c.id})" style="animation-delay:${i * 0.05}s">
+      ${thumbs[c.thumb]}
+      <div class="card-label">${c.title}</div>
+    </div>
+  `).join('');
+}
+
+function filterCategory(el, cat) {
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  renderGrid(cat);
+}
+
+function switchTab(el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function openModal(id) {
+  const card = cards.find(c => c.id === id);
+  document.getElementById('modal-title').textContent = card.title;
+  document.getElementById('modal-desc').textContent = card.desc;
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal')) {
+    document.getElementById('modal').classList.remove('open');
+  }
+}
+
+function toggleTheme() {
+  document.documentElement.classList.toggle('light');
+}
+
+function handleFirstApp() {
+  document.getElementById('modal-title').textContent = '🚀 첫 번째 앱 만들기';
+  document.getElementById('modal-desc').textContent = '아이디어를 골라 첫 번째 AI 앱을 시작하세요. 코딩 경험이 없어도 괜찮습니다. Claude가 단계별로 안내합니다.';
+  document.getElementById('modal').classList.add('open');
+}
+
+renderGrid('all');
+</script>
+</body>
+</html>
